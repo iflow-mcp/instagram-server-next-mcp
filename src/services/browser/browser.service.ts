@@ -2,7 +2,7 @@ import * as puppeteer from 'puppeteer';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
-import type { ProcessDescriptor } from 'ps-list';
+// import type { ProcessDescriptor } from 'ps-list';
 import { IBrowserService, IBrowserConfig, INavigationOptions } from './types.js';
 import { BrowserError } from '../../core/utils/errors.js';
 import { ConfigManager } from '../../core/utils/config.js';
@@ -108,7 +108,7 @@ export class BrowserService implements IBrowserService {
   private async isChromeRunning(): Promise<boolean> {
     try {
       const processes = await import('ps-list');
-      const chromeProcesses = (await processes.default()).filter(p => 
+      const chromeProcesses = (await processes.default()).filter((p: any) =>
         p.name?.toLowerCase().includes('chrome') &&
         p.cmd?.includes('--remote-debugging-port')
       );
@@ -121,7 +121,7 @@ export class BrowserService implements IBrowserService {
   private async killChromeProcesses(): Promise<void> {
     try {
       const processes = await import('ps-list');
-      const chromeProcesses = (await processes.default()).filter(p => 
+      const chromeProcesses = (await processes.default()).filter((p: any) =>
         p.name?.toLowerCase().includes('chrome') &&
         p.cmd?.includes('--remote-debugging-port')
       );
@@ -129,7 +129,8 @@ export class BrowserService implements IBrowserService {
       for (const proc of chromeProcesses) {
         try {
           if (process.platform === 'win32') {
-            const { taskkill } = await import('taskkill');
+            const taskkillModule = await import('taskkill') as any;
+            const { taskkill } = taskkillModule;
             await taskkill([proc.pid], {
               force: true,
               tree: true
@@ -180,7 +181,7 @@ export class BrowserService implements IBrowserService {
             // Kill any running Chrome processes if connection fails
             if (error instanceof Error && error.message.includes('not on debug port')) {
               const processes = await import('ps-list');
-              const chromeProcesses = (await processes.default()).filter(p => 
+              const chromeProcesses = (await processes.default()).filter((p: any) =>
                 p.name?.toLowerCase().includes('chrome')
               );
               
